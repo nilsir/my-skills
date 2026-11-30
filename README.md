@@ -9,6 +9,7 @@ This repository contains reusable AI skills. Each skill lives in its own top-lev
 | Skill | Runtime | Purpose |
 | --- | --- | --- |
 | `claude-md-reviewer` | Claude Code | Reviews and improves `CLAUDE.md` files with a scoring rubric and suggested edits. |
+| [`codemap`](codemap/SKILL.md) | Claude Code / Codex | Builds and updates a business-feature code map with source-backed call paths and Chinese feature pages. |
 | `wecom-doc-publish` | Codex | Publishes Markdown to shared WeCom documents, links TAPD requirements, and notifies a group on content changes. |
 
 The `Runtime` column states which agent runtime a skill targets. Skills that work in both are marked `Claude Code / Codex`.
@@ -21,6 +22,9 @@ The `Runtime` column states which agent runtime a skill targets. Skills that wor
 ├── README.zh-CN.md
 ├── LICENSE
 ├── .gitignore
+├── codemap/
+│   ├── SKILL.md
+│   └── agents/openai.yaml
 ├── wecom-doc-publish/
 │   ├── SKILL.md
 │   ├── config.example.json

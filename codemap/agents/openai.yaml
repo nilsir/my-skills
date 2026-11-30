@@ -1,0 +1,4 @@
+interface:
+  display_name: "业务代码地图"
+  short_description: "按业务功能追踪代码入口、调用链、数据状态和验证入口，生成可持续更新的仓库地图"
+  default_prompt: "使用 $codemap 根据仓库文档和当前源码生成业务代码地图，优先展开我指定的功能。"
