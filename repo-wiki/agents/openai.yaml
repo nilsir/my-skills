@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repo Wiki"
+  short_description: "从源码生成、更新并在本地浏览中文项目 Wiki"
+  default_prompt: "请使用 $repo-wiki 根据当前仓库的源码和工程文档生成项目 Wiki。"

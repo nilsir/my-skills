@@ -9,6 +9,7 @@
 | Skill | 运行时 | 用途 |
 | --- | --- | --- |
 | `claude-md-reviewer` | Claude Code | 使用评分细则审查并改进 `CLAUDE.md` 文件，输出问题和修改建议。 |
+| [`repo-wiki`](repo-wiki/SKILL.md) | Codex | 从源码与工程文档独立生成项目 Wiki，支持本地浏览、全文搜索与源码跳转，可作为 codemap 的第一步。 |
 | [`codemap`](codemap/SKILL.md) | Claude Code / Codex | 按业务功能生成和更新代码地图，追踪有源码依据的调用链，并输出中文功能详页。 |
 | `wecom-doc-publish` | Codex | 将 Markdown 发布到企微共享文档目录，关联 TAPD，并在首次发布或内容变化时通知群。 |
 
@@ -22,6 +23,11 @@
 ├── README.zh-CN.md
 ├── LICENSE
 ├── .gitignore
+├── repo-wiki/
+│   ├── SKILL.md
+│   ├── agents/openai.yaml
+│   ├── scripts/
+│   └── assets/
 ├── codemap/
 │   ├── SKILL.md
 │   └── agents/openai.yaml
