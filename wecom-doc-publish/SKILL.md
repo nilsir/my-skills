@@ -1,6 +1,6 @@
 ---
 name: wecom-doc-publish
-description: Use for Starlinke WeCom handoff notices, including previewing or sending notices for published documents, publishing or reading WeCom documents for API, Admin or Mall, or synchronizing TAPD handoffs. 中文触发词：企微交付通知、企微通知预览、测试交接文档、前端联调文档、双文档合发、发布到企微、关联人员@提醒、TAPD评论、回填开发字段、完成开发节点、读取企业微信文档。
+description: Use for Starlinke WeCom handoff notices, including previewing or sending notices for published documents, publishing or reading WeCom documents for API, Admin or Mall, embedding Archify HTML, or synchronizing TAPD handoffs. 中文触发词：企微交付通知、企微通知预览、测试交接文档、前端联调文档、双文档合发、发布到企微、Archify HTML 正文预览、关联人员@提醒、TAPD评论、回填开发字段、完成开发节点、读取企业微信文档。
 ---
 
 # 企微文档发布
@@ -27,7 +27,28 @@ description: Use for Starlinke WeCom handoff notices, including previewing or se
 python3 SKILL_DIR/shared_publisher.py --config SKILL_DIR/config.json publish --project api --tapd TAPD原链接 --file Markdown绝对路径 --kind 对接与测试说明 --execute
 ```
 
-同一份正文涉及 Admin 时加 `--also-project admin`。预览时省略 `--execute`。本次私有派生配置对未获授权的群通知设 `group_notification.enabled=false`，对未获授权的 TAPD 写入设 `tapd_sync.enabled=false`，保留原 `state_path` 和其他相对路径的解析目标。使用 shared_publisher.py，不能换成会全量重写独立目录的旧入口。
+同一份正文涉及 Admin 时加 `--also-project admin`。预览时省略 `--execute`。本次私有派生配置对未获授权的群通知设 `group_notification.enabled=false`，对未获授权的 TAPD 写入设 `tapd_sync.enabled=false`，保留原 `state_path` 和其他相对路径的解析目标。使用 shared_publisher.py，不能换成会全量重写独立目录的旧入口。含 Archify HTML 的交接文档按下一节执行。
+
+### Archify HTML 正文预览
+
+发布或更新测试交接、前端联调文档时，如果本地 Markdown 或本次交付指定了 Archify HTML，自动执行以下流程。开始前核对已生成的独立 `.html` 文件、图注或章节位置，以及目标文档标题和已有链接。
+
+1. 首次发布时沿用共享发布入口创建正文，从结果取得链接，必要时用 `status` 核对登记标题。更新已有文档时先按「原文读回与授权恢复」读回原链接对应的正文和块，核对需求、上次批次、原图块和本次已确认文件。保存本批的正文及块快照，按「逐块更新与续办」保留原表格、其他段落和图注。正文新增内网图册链接时，先核实该链接指向本批已验收图件。
+2. 用电脑操作工具控制已登录的 macOS 企业微信客户端。走原生菜单「编辑 → 全局搜索 → 文档」，按标题搜索，排除同名聊天附件，核对唯一的目标文档后按回车打开。文档工作台列表可见但无法点击时，也走此菜单。标题搜索无结果或无法唯一确认时，在「文档」类别搜索「研发文档目录」，用 `shared_catalog.root` 核对目录。沿「研发文档目录 → 对应 TAPD 需求页 → API、Admin 或 Mall 对应项目章节 → 原文档」打开。用需求编号核对需求页，用发布记录核对正文的链接、类型和标题，并确认有编辑权限。两种入口都无法确认目标时，先定位权限或目录链接问题，保留已有正文及发布记录。
+3. 在图注下方的正文空行输入英文 `/`，选「文件 → 上传本地文件」，上传独立 `.html`，确认文件块使用「预览视图」。若输入法产生中文标点，切换至英文再触发菜单。通过文件路径选取时，先确认 macOS 文件选择器的「前往」路径框已聚焦，再填路径，并确认实际选中文件。若快捷键调出企微全局搜索，退出搜索，回到文件选择器重试。替换时可从旧块菜单的「在下方插入」上传新版。新版能渲染和交互后，读回文件块，对照本地批准文件的名称、字节数和接口返回的 MD5，再按已确认的旧块 ID 移除旧图。同名文件按指纹区分。目标位置已有正确新版时直接复核，结果不明先读回再决定是否上传。
+4. 插入或替换保存后，自动关闭文档，再沿已核实的搜索结果或需求目录重开原文档。等当前批次正文加载，核对批次、图册链接、章节位置以及每张图仅保留一个新版原生预览。通过官方接口读回文件名、大小和 MD5，在客户端实际操作一次图内控件，例如点击放大并观察比例和画布变化。对《测试交接》和《前端对接》分别留存回执。无法确认版本、重开或交互时，将该份标为待复核。
+
+含 HTML 的交接文档以重开复核通过为发布完成。群通知按当次授权处理，双文档合发仍合成一条，并在两份文档复核通过后发送。
+
+- 明确不通知或暂缓通知时，照常完成正文与重开验收，跳过群发及重试。如需运行 `shared_publisher.py` 创建正文，使用本次私有派生配置设 `group_notification.enabled=false`，保持原 `state_path` 和其他相对路径的解析目标。参考 [安装与配置](references/安装与配置.md)。
+- 首次发布已获通知授权、模板已就绪且配置了 `webhook_key_env` 时，保留 `group_notification.enabled=true`，仅在本次发布进程将该配置指定的变量设为空，例如 `env WECOM_WEBHOOK_KEY= …`。发布器会登记通知事件并返回 `not_configured`。同一批其他文档的创建关闭通知。重开复核通过后，在正常配置下预览 `notify-retry --event <event_id>`，核对本次事件及 `not_configured` 状态后加 `--execute` 发送。
+- 局部更新或首次发布无法预登记通知时，创建阶段使用关闭通知的私有派生配置。预览核验通过后，按[登记并发送持久通知](#登记并发送持久通知)操作。
+
+### 逐块更新与续办
+
+- 用官方 `wecom-cli smartpage blocks update` 改动已核对的段落。既有表格保持原样，需要新增说明时可在表格或对应段落后插入。写入前用本批读回结果核对目标页、锚点及原内容，保留写入回包。原文有后续改动时保留无关编辑，冲突段落只暂停对应操作。
+- 本地 `--dry-run` 用于请求预检。服务端若返回 `40058` 并提示缺少 `method`，核对有没有只传 `actions`。切换到逐块调用时，每次显式传入顶层 `method`、`page_id` 与当前已核实的块。若 `insertAfter` 返回 `640027` 并提示缺少 `block_id`，在已验证的接口上用同一锚点填 `block_id` 与 `target_block_id`，并传对应 `mdx`。按服务端实际错误处理。
+- 按文档和块记录已执行、已读回或待复核的动作。某步失败、超时或结果不明时，先读回原页并检查目标内容、块 ID 和文件指纹，已成功的块直接复核，带着当前锚点只续办明确缺失的操作。后续回包仍无法确认时保留进度并暂停该步，避免重复插入或整页覆盖。
 
 ### TAPD 交付联动
 
@@ -71,7 +92,7 @@ python3 SKILL_DIR/shared_publisher.py --config SKILL_DIR/config.json publish --p
 - 更新自己登记的同一份源文件沿用原链接。文件改名、移动或接管他人的文档时先核实映射，不能据同名文件覆盖他人的正文。
 - 图片先上传，Mermaid 先转 PNG；失败就报告，不能把代码块当流程图。未发布的本地 Markdown 参考只显示文件名，不递归发布。
 - 正文全量更新会重建正文块，不能保证行内评论保留。有保留讨论要求时说明限制并选择局部修改。
-- 首次发布和内容更新成功后，工具自动通知已配置且已授权的群，内容不变不发。不能在工具外重复通知，不能因通知失败重建文档；设置 key 本身不会发消息。
+- 常规首次发布和内容更新成功后，工具自动通知已配置且已授权的群，内容不变不发。含 Archify HTML 的交接按正文预览流程核验后通知。不能在工具外重复通知，不能因通知失败重建文档；设置 key 本身不会发消息。
 - 多个需求候选或远端写入结果不确定时停止核实；不猜测、不清空状态或盲目重试。通知 unknown/sending 时由用户在群里核实；明确未发送的最近事件才能按要求 notify-retry。
 - 文档指定成员授权按配置排除的成员不查询、不同步，也不列为权限待处理。关联人员已有通用映射时仍正常 @，不能因其位于权限排除名单而跳过；没有映射的排除成员不自动查通讯录，需用户明确授权核实后补通用映射。@ 不触发文档成员授权，权限排除也不撤销企业内持链接阅读。分别核实正文发布、通知送达和成员客户端访问。
 
@@ -98,11 +119,20 @@ python3 SKILL_DIR/shared_publisher.py --config SKILL_DIR/config.json sync-rules 
 
 只作用于本机已登记文档；include-shared 明确包含接入的共享目录/需求入口，普通发布不修改其他作者的目录权限。迁移不改正文、不查通讯录、不发群通知，也不撤销单独授予的成员权限。企业内阅读不代表拥有共享目录编辑权；指定发布者编辑权需创建应用通过成员接口另行授予。
 
-## 读取与维护
+## 原文读回与授权恢复
 
 ```text
 python3 SKILL_DIR/shared_publisher.py --config SKILL_DIR/config.json read --url 企微文档链接
 python3 SKILL_DIR/shared_publisher.py --config SKILL_DIR/config.json status
+```
+
+官方读取返回 `850003` 且提示授权过期时，先用 `wecom-cli auth show --status` 核对既有授权和预期账号，再从登记的原链接复读。已能读取目标正文时沿用现有授权。仍过期且确需本人扫码时，走已配置账号的官方续权流程，记录待续权的原链接和只读复验动作。续权后重读目标正文，沿用原文档与批次。
+
+对于已有交接文档，`wecom-cli smartpage pages get --url "$DOC_URL"` 可定位页面列表。只有页面目录时，用核对过的 `page_id` 分别取正文和结构化块。响应较长时按当前 CLI 返回的 `content_file_inner` 或本地转存结果提取，确认确实读到原文和现有块，而非只有标题或目录。
+
+```sh
+wecom-cli smartpage pages get --url "$DOC_URL" --page-id "$PAGE_ID" --content-type markdown
+wecom-cli smartpage pages get --url "$DOC_URL" --page-id "$PAGE_ID" --content-type block
 ```
 
 用户明确要求补齐已确认名单时才执行 sync-members。接口成功不能代替其他同事客户端验收。配置、发布状态、私密文件和环境变量值均不进入 Git、分享包或回复。
